@@ -255,3 +255,6 @@ app.run(debug=True, port=5001)
 ## 📄 License
 
 This project is for educational and academic demonstration purposes (TYIT Mini Project).
+
+## 🚀 Live Project
+👉 Click here to view: https://realestateiq.onrender.com 
