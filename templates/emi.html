@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EMI Calculator — Indian Real Estate AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="form-page">
+
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">🏡 RealEstateAI</a>
+    <div class="nav-links">
+      <a href="{{ url_for('predict') }}">Predict</a>
+      <a href="{{ url_for('emi') }}" class="active">EMI</a>
+      <a href="{{ url_for('buyvrent') }}">Buy vs Rent</a>
+      <a href="{{ url_for('history') }}">History</a>
+    </div>
+  </nav>
+
+  <div class="page-container">
+    <div class="page-header">
+      <h1 class="page-title">EMI <span class="accent">Calculator</span></h1>
+      <p class="page-sub">Compute your monthly home loan EMI using the standard formula</p>
+      <code class="formula">EMI = [P × R × (1+R)^N] / [(1+R)^N – 1]</code>
+    </div>
+
+    <form method="POST" action="{{ url_for('emi') }}" class="prediction-form" onsubmit="showLoader()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Loan Amount (₹)</label>
+          <input type="number" name="principal" min="100000" max="999999999"
+                 placeholder="e.g. 5000000" required
+                 value="{{ request.form.principal if request.form.principal else '' }}"/>
+        </div>
+
+        <div class="form-group">
+          <label>Annual Interest Rate (%)</label>
+          <input type="number" name="annual_rate" min="0" max="30" step="0.1"
+                 placeholder="e.g. 8.5" required
+                 value="{{ request.form.annual_rate if request.form.annual_rate else '' }}"/>
+        </div>
+
+        <div class="form-group">
+          <label>Loan Tenure (Years)</label>
+          <input type="number" name="tenure_years" min="1" max="30"
+                 placeholder="e.g. 20" required
+                 value="{{ request.form.tenure_years if request.form.tenure_years else '' }}"/>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">🧮 Calculate EMI</button>
+    </form>
+
+    {% if emi_result %}
+      {% if emi_result.error is defined %}
+      <div class="alert alert-error">❌ {{ emi_result.error }}</div>
+      {% else %}
+
+      <!-- EMI Result Cards -->
+      <div class="emi-result-grid reveal">
+        <div class="emi-card highlight">
+          <div class="emi-label">Monthly EMI</div>
+          <div class="emi-value">{{ emi_result.monthly_emi_fmt }}</div>
+        </div>
+        <div class="emi-card">
+          <div class="emi-label">Total Payment</div>
+          <div class="emi-value">{{ emi_result.total_payment_fmt }}</div>
+        </div>
+        <div class="emi-card">
+          <div class="emi-label">Total Interest</div>
+          <div class="emi-value accent-text">{{ emi_result.total_interest_fmt }}</div>
+        </div>
+        <div class="emi-card">
+          <div class="emi-label">Loan Principal</div>
+          <div class="emi-value">{{ emi_result.principal_fmt }}</div>
+        </div>
+      </div>
+
+      <!-- Amortization Table -->
+      <div class="table-card reveal">
+        <h3>📅 12-Month Amortization Schedule</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>EMI</th>
+                <th>Principal</th>
+                <th>Interest</th>
+                <th>Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in emi_result.schedule %}
+              <tr>
+                <td>{{ row.month }}</td>
+                <td>{{ row.emi }}</td>
+                <td>{{ row.principal }}</td>
+                <td class="interest-cell">{{ row.interest }}</td>
+                <td>{{ row.balance }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {% endif %}
+    {% endif %}
+
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loader-overlay" id="loader" style="display:none;">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <p>Calculating EMI…</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

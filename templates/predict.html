@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Predict — Indian Real Estate AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="form-page">
+
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">🏡 RealEstateAI</a>
+    <div class="nav-links">
+      <a href="{{ url_for('predict') }}" class="active">Predict</a>
+      <a href="{{ url_for('emi') }}">EMI</a>
+      <a href="{{ url_for('buyvrent') }}">Buy vs Rent</a>
+      <a href="{{ url_for('history') }}">History</a>
+    </div>
+  </nav>
+
+  <div class="page-container">
+    <div class="page-header">
+      <h1 class="page-title">Property <span class="accent">Prediction</span></h1>
+      <p class="page-sub">Fill in the details below to get an ML-powered estimate</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">❌ {{ error }}</div>
+    {% endif %}
+
+    <!-- Tab Toggle -->
+    <div class="tab-group">
+      <button class="tab-btn {% if request.args.get('type','price')=='price' %}active{% endif %}"
+              onclick="switchTab('price')" id="tab-price">
+        💰 Price Prediction
+      </button>
+      <button class="tab-btn {% if request.args.get('type')=='rent' %}active{% endif %}"
+              onclick="switchTab('rent')" id="tab-rent">
+        🏘 Rent Estimation
+      </button>
+    </div>
+
+    <!-- ─── PRICE FORM ─────────────────────────────────── -->
+    <form id="form-price" method="POST" action="{{ url_for('predict') }}"
+          class="prediction-form {% if request.args.get('type')=='rent' %}hidden{% endif %}"
+          onsubmit="showLoader()">
+      <input type="hidden" name="pred_type" value="price"/>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Area (sq ft)</label>
+          <input type="number" name="area" min="100" max="20000"
+                 placeholder="e.g. 1200" required/>
+        </div>
+
+        <div class="form-group">
+          <label>Bedrooms</label>
+          <select name="bedrooms">
+            {% for i in range(1,7) %}<option value="{{ i }}">{{ i }} BHK</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Bathrooms</label>
+          <select name="bathrooms">
+            {% for i in range(1,7) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Parking Spots</label>
+          <select name="parking">
+            {% for i in range(0,5) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>City / Location</label>
+          <select name="location">
+            {% for city in cities %}
+            <option value="{{ city }}">{{ city }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Furnishing Status</label>
+          <select name="furnishing">
+            {% for f in furnishings %}
+            <option value="{{ f }}">{{ f }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Property Type</label>
+          <select name="property_type">
+            {% for pt in property_types %}
+            <option value="{{ pt }}">{{ pt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">
+        <span class="btn-text">💰 Predict Price</span>
+      </button>
+    </form>
+
+    <!-- ─── RENT FORM ──────────────────────────────────── -->
+    <form id="form-rent" method="POST" action="{{ url_for('predict') }}"
+          class="prediction-form {% if request.args.get('type')!='rent' %}hidden{% endif %}"
+          onsubmit="showLoader()">
+      <input type="hidden" name="pred_type" value="rent"/>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Area (sq ft)</label>
+          <input type="number" name="area" min="100" max="20000"
+                 placeholder="e.g. 900" required/>
+        </div>
+
+        <div class="form-group">
+          <label>Bedrooms</label>
+          <select name="bedrooms">
+            {% for i in range(1,7) %}<option value="{{ i }}">{{ i }} BHK</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Bathrooms</label>
+          <select name="bathrooms">
+            {% for i in range(1,7) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Parking Spots</label>
+          <select name="parking">
+            {% for i in range(0,5) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Floor Number</label>
+          <input type="number" name="floor" min="0" max="50"
+                 placeholder="e.g. 3" value="0"/>
+        </div>
+
+        <div class="form-group">
+          <label>Property Age (years)</label>
+          <input type="number" name="age" min="0" max="50"
+                 placeholder="e.g. 5" value="0"/>
+        </div>
+
+        <div class="form-group full-width">
+          <label>City / Location</label>
+          <select name="location">
+            {% for city in cities %}
+            <option value="{{ city }}">{{ city }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Furnishing Status</label>
+          <select name="furnishing">
+            {% for f in furnishings %}
+            <option value="{{ f }}">{{ f }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Property Type</label>
+          <select name="property_type">
+            {% for pt in property_types %}
+            <option value="{{ pt }}">{{ pt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">
+        <span class="btn-text">🏘 Predict Rent</span>
+      </button>
+    </form>
+
+  </div><!-- /page-container -->
+
+  <!-- Loading Overlay -->
+  <div class="loader-overlay" id="loader" style="display:none;">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <p>Predicting with ML model…</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

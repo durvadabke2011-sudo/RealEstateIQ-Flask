@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Buy vs Rent — Indian Real Estate AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="form-page">
+
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">🏡 RealEstateAI</a>
+    <div class="nav-links">
+      <a href="{{ url_for('predict') }}">Predict</a>
+      <a href="{{ url_for('emi') }}">EMI</a>
+      <a href="{{ url_for('buyvrent') }}" class="active">Buy vs Rent</a>
+      <a href="{{ url_for('history') }}">History</a>
+    </div>
+  </nav>
+
+  <div class="page-container">
+    <div class="page-header">
+      <h1 class="page-title">Buy <span class="accent">vs</span> Rent</h1>
+      <p class="page-sub">Rental yield analysis — decide whether buying or renting makes more financial sense</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('buyvrent') }}" class="prediction-form" onsubmit="showLoader()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Property Price (₹)</label>
+          <input type="number" name="price" min="100000" placeholder="e.g. 5000000" required
+                 value="{{ request.form.price if request.form.price else '' }}"/>
+        </div>
+        <div class="form-group">
+          <label>Monthly Rent (₹)</label>
+          <input type="number" name="rent" min="1000" placeholder="e.g. 20000" required
+                 value="{{ request.form.rent if request.form.rent else '' }}"/>
+        </div>
+        <div class="form-group">
+          <label>Area (sq ft)</label>
+          <input type="number" name="area" min="100" placeholder="e.g. 1000" required
+                 value="{{ request.form.area if request.form.area else '' }}"/>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">⚖️ Analyse</button>
+    </form>
+
+    {% if analysis %}
+      {% if analysis.error is defined %}
+      <div class="alert alert-error">❌ {{ analysis.error }}</div>
+      {% else %}
+
+      <!-- Verdict Card -->
+      <div class="verdict-card reveal {% if 'Buy' in analysis.suggestion %}verdict-buy{% else %}verdict-rent{% endif %}">
+        <div class="verdict-icon">{% if 'Buy' in analysis.suggestion %}🏡{% else %}🏠{% endif %}</div>
+        <div class="verdict-text">{{ analysis.suggestion }}</div>
+        <p class="verdict-reason">{{ analysis.reason }}</p>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="emi-result-grid reveal">
+        <div class="emi-card">
+          <div class="emi-label">Price per sq ft</div>
+          <div class="emi-value">₹{{ analysis.price_per_sqft }}</div>
+        </div>
+        <div class="emi-card">
+          <div class="emi-label">Rent per sq ft</div>
+          <div class="emi-value">₹{{ analysis.rent_per_sqft }}</div>
+        </div>
+        <div class="emi-card highlight">
+          <div class="emi-label">Rental Yield</div>
+          <div class="emi-value">{{ analysis.rental_yield }}%</div>
+        </div>
+        <div class="emi-card">
+          <div class="emi-label">Annual Rent</div>
+          <div class="emi-value">{{ analysis.annual_rent_fmt }}</div>
+        </div>
+      </div>
+
+      <div class="info-box reveal">
+        <strong>How to read this:</strong> A rental yield above 3% means the rent is high relative to price,
+        making renting financially preferable. Below 3% means buying builds more long-term equity.
+      </div>
+
+      {% endif %}
+    {% endif %}
+
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loader-overlay" id="loader" style="display:none;">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <p>Analysing…</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

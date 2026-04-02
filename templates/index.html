@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Indian Real Estate AI — Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="home-page">
+
+  <!-- Background decoration -->
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <nav class="navbar">
+    <div class="nav-brand">🏡 RealEstateAI</div>
+    <div class="nav-links">
+      <a href="{{ url_for('predict') }}">Predict</a>
+      <a href="{{ url_for('emi') }}">EMI</a>
+      <a href="{{ url_for('buyvrent') }}">Buy vs Rent</a>
+      <a href="{{ url_for('history') }}">History</a>
+    </div>
+  </nav>
+
+  <main class="hero">
+    <div class="hero-badge">🤖 ML-Powered · India's 30 Cities</div>
+    <h1 class="hero-title">
+      Predict Property<br/>
+      <span class="accent">Prices &amp; Rent</span>
+    </h1>
+    <p class="hero-sub">
+      Gradient Boosting models trained on 5,000+ listings across India.<br/>
+      Get instant price estimates in ₹ for any property.
+    </p>
+
+    {% if not models_ready %}
+    <div class="alert alert-warn">
+      ⚠️ Models not loaded. Please run <code>python train_model.py</code> first.
+    </div>
+    {% endif %}
+
+    <div class="hero-actions">
+      <a href="{{ url_for('predict') }}?type=price" class="btn btn-primary">
+        💰 Predict Price
+      </a>
+      <a href="{{ url_for('predict') }}?type=rent" class="btn btn-secondary">
+        🏘 Predict Rent
+      </a>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="feature-grid">
+      <a href="{{ url_for('predict') }}?type=price" class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Price Prediction</h3>
+        <p>Estimate property value using area, location, type &amp; amenities</p>
+      </a>
+      <a href="{{ url_for('predict') }}?type=rent" class="feature-card">
+        <div class="feature-icon">🏘</div>
+        <h3>Rent Estimation</h3>
+        <p>Monthly rent forecast including floor &amp; property age</p>
+      </a>
+      <a href="{{ url_for('emi') }}" class="feature-card">
+        <div class="feature-icon">🧮</div>
+        <h3>EMI Calculator</h3>
+        <p>Compute monthly EMI, total interest &amp; amortization table</p>
+      </a>
+      <a href="{{ url_for('buyvrent') }}" class="feature-card">
+        <div class="feature-icon">⚖️</div>
+        <h3>Buy vs Rent</h3>
+        <p>Rental yield analysis to decide the smarter financial move</p>
+      </a>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

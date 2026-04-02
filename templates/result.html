@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Result — Indian Real Estate AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="result-page">
+
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">🏡 RealEstateAI</a>
+    <div class="nav-links">
+      <a href="{{ url_for('predict') }}">Predict</a>
+      <a href="{{ url_for('emi') }}">EMI</a>
+      <a href="{{ url_for('buyvrent') }}">Buy vs Rent</a>
+      <a href="{{ url_for('history') }}">History</a>
+    </div>
+  </nav>
+
+  <div class="page-container">
+
+    <!-- Result Hero Card -->
+    <div class="result-card reveal">
+      <div class="result-type-badge">
+        {% if result.pred_type == 'Price' %}💰 Price Prediction{% else %}🏘 Rent Estimation{% endif %}
+      </div>
+
+      <div class="result-main-value">
+        {{ result.predicted_fmt }}
+      </div>
+
+      <div class="result-label">{{ result.label }}</div>
+
+      <div class="result-meta-grid">
+        {% if result.pred_type == 'Price' %}
+        <div class="result-meta-item">
+          <span class="meta-label">Price per sq ft</span>
+          <span class="meta-value">{{ result.price_per_sqft }}</span>
+        </div>
+        {% else %}
+        <div class="result-meta-item">
+          <span class="meta-label">Annual Rent</span>
+          <span class="meta-value">{{ result.annual_rent }}</span>
+        </div>
+        <div class="result-meta-item">
+          <span class="meta-label">Rent per sq ft</span>
+          <span class="meta-value">{{ result.rent_per_sqft }}</span>
+        </div>
+        {% endif %}
+        <div class="result-meta-item">
+          <span class="meta-label">Model R² Score</span>
+          <span class="meta-value accuracy-badge">{{ result.r2_score }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Summary -->
+    <div class="summary-card reveal">
+      <h3>📋 Your Input Details</h3>
+      <div class="input-summary-grid">
+        {% for key, val in result.inputs.items() %}
+        <div class="input-item">
+          <span class="input-key">{{ key.replace('_',' ').title() }}</span>
+          <span class="input-val">{{ val }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Saved badge -->
+    <div class="saved-note reveal">
+      ✅ Prediction saved to history &amp; Firebase (if configured)
+    </div>
+
+    <!-- Actions -->
+    <div class="result-actions reveal">
+      <a href="{{ url_for('predict') }}" class="btn btn-primary">🔁 Predict Again</a>
+      <a href="{{ url_for('emi') }}" class="btn btn-secondary">🧮 Calculate EMI</a>
+      <a href="{{ url_for('buyvrent') }}" class="btn btn-secondary">⚖️ Buy vs Rent</a>
+      <a href="{{ url_for('history') }}" class="btn btn-ghost">📋 View History</a>
+    </div>
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

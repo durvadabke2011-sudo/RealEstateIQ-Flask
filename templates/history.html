@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>History — Indian Real Estate AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="form-page">
+
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-brand">🏡 RealEstateAI</a>
+    <div class="nav-links">
+      <a href="{{ url_for('predict') }}">Predict</a>
+      <a href="{{ url_for('emi') }}">EMI</a>
+      <a href="{{ url_for('buyvrent') }}">Buy vs Rent</a>
+      <a href="{{ url_for('history') }}" class="active">History</a>
+    </div>
+  </nav>
+
+  <div class="page-container">
+    <div class="page-header">
+      <h1 class="page-title">Prediction <span class="accent">History</span></h1>
+      <p class="page-sub">All past predictions stored locally in SQLite</p>
+    </div>
+
+    <div class="history-actions">
+      {% if records %}
+      <form method="POST" action="{{ url_for('clear_history_route') }}"
+            onsubmit="return confirm('Clear ALL history?')">
+        <button type="submit" class="btn btn-danger">🗑 Clear History</button>
+      </form>
+      {% endif %}
+      <a href="{{ url_for('predict') }}" class="btn btn-primary">+ New Prediction</a>
+    </div>
+
+    {% if not records %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p>No predictions yet. Make your first prediction!</p>
+      <a href="{{ url_for('predict') }}" class="btn btn-primary">Predict Now</a>
+    </div>
+    {% else %}
+    <div class="table-card reveal">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Predicted Value (₹)</th>
+              <th>Inputs</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in records %}
+            <tr>
+              <td>{{ row.id }}</td>
+              <td>
+                <span class="type-badge {% if row.prediction_type == 'Price' %}badge-price{% else %}badge-rent{% endif %}">
+                  {{ row.prediction_type }}
+                </span>
+              </td>
+              <td><strong>{{ "₹{:,.0f}".format(row.predicted_value) }}</strong></td>
+              <td class="inputs-cell">{{ row.inputs }}</td>
+              <td>{{ row.timestamp }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

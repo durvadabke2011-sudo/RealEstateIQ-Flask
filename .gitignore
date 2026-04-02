@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Flask
+instance/
+.webassets-cache
+
+# Firebase — NEVER commit your key!
+serviceAccountKey.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database (generated at runtime)
+data/history.db
+
+# Model files (regenerate with train_model.py)
+# Uncomment if you want to exclude pkl files from git:
+# model/*.pkl
+
+# Env
+.env
